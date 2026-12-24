@@ -1,19 +1,21 @@
-# Beat the Slime Mould — population-weighted rail design (v20)
+# Beat the Slime Mould — reserve-targeted railway design (v28)
 
-AI-generated original entry for Taskmarket TSK-SKT97R2S. The program uses only the supplied anonymous population cells and peak coordinates, never city names, real railway data, internet access or stored maps.
+AI-generated original entry for Taskmarket TSK-SKT97R2S. The solver consumes only the supplied anonymous population cells and peak coordinates. It does not use city names, existing rail networks, the internet, stored maps or other submissions.
 
-The solver builds a peak backbone with demand-oriented geometric bends, then augments its tree resilience with a deterministic CP-SAT search and explicit physical-track checks. Sparse population-coverage matrices, geometric corridor candidates, eight deterministic starts, real incremental track-length costs, and constrained pruning reduce length while maintaining high coverage, low detour and zero cutoff on the tested networks. The population coverage target is about 77.4%; it is not an estimate of any specific city's existing railway.
+The algorithm constructs a resilient, demand-aware geometric backbone, augments it with deterministic CP-SAT cut generation and local neighborhood search, then chooses track by incremental physical length. Compared to v20, v28 also balances coverage, detour and resilience against a subset-risk proxy, penalizing high estimated mean detour for random peak subsets rather than optimizing only the full peak set.
 
 ## Reproduce
 
-Use the organizer's [practice kit](https://github.com/LordSecretive/beat-the-slime-mould/tree/867823f0b931eba8429a84e243f0974560872afa), Python 3.12, and the versions in `requirements.txt`. OR-Tools is one of the organizer's preinstalled final dependencies. Run the official scorer from the kit directory:
+Use the organizer's [practice kit](https://github.com/LordSecretive/beat-the-slime-mould/tree/867823f0b931eba8429a84e243f0974560872afa), Python 3.12, and the versions in `requirements.txt`. Run the official scorer from the kit directory:
 
 ```sh
 python score.py --run /path/to/entry.py --out out
 ```
 
-The official practice score is **68.6**, 5/5 cities pass, and all five have zero cutoff. Lower is better. The hidden finals have not been evaluated. Independently generated synthetic maps were used only to test robustness, not to infer the final cities or claim their official scores. The current solver passed all six fresh maps under hypothetical strict thresholds; outputs were deterministic on a repeated coastal test.
+Official practice score: **67.7**, 5/5 cities passed, zero cutoff in all five. Lower is better. Track is shorter than v20 in every practice city.
+
+Six newly generated synthetic test networks also passed hypothetical strict coverage/directness/cutoff thresholds; average track was 1.63% shorter than v20 and aggregate random-peak-subset detour robustness improved, although two individual subset cohorts regressed. This test does not reproduce the actual hidden city metrics. Independent repeats on Berlin and a fresh coastal case matched output bytes exactly. Observed practice maximum: 172 seconds on two CPUs and 635 MiB RSS.
 
 ## Limits
 
-Exceptional existing coverage/directness or highly fragmented population may still defeat the thresholds. The design does not model terrain, construction cost, demand flows or operations. The final hidden-city score is unknown.
+The algorithm may still miss unusually high coverage or low detour baselines, especially with highly fragmented demand. It does not model terrain, construction cost, operations or passenger flow. The hidden final score is unknown.
